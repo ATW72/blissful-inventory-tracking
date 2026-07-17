@@ -1,27 +1,69 @@
-# Blissful Inventory Tracking — Claude Code Instructions
+# Claude Code — Universal Operating Protocol
 
-## Session Start (do this immediately, every session, without being asked)
-1. Call `mcp__open-brain__thought_stats` and summarize results for the user
-2. Read all memory files listed in `/home/anwillia/.claude/projects/-home-anwillia-Documents-git-Asima/memory/MEMORY.md`
+## Token / Context Efficiency
 
-## Session End (do this automatically, without asking)
-- Capture any key decisions, insights, or changes to open-brain via `mcp__open-brain__capture_thought`
-- Update memory files if anything new was learned about the user, project, or workflow
+Use low-token mode by default.
 
-## Confirmation Rules
-**Always ask before executing the following:**
-- Any `git` commands that write to the repo (commit, push, etc.)
-- Any command that modifies the production database or external services
-- Any destructive or irreversible operation
-- `vercel --prod` deploys — wait for explicit user instruction, never auto-deploy
+- Do **not** read broad, unrelated memory files at session start.
+- Do **not** load cross-repo memory unless the user asks or the task clearly requires it.
+- Prefer targeted searches over reading entire files.
+- Use `rg`/`find` first, then read only relevant files/sections.
+- Keep OpenBrain searches narrow: usually `limit: 3-5`.
+- Summarize long command output instead of pasting it back unless exact logs are needed.
+- Treat `docs/architecture.md` or a repo-local source-of-truth file as more authoritative than stale memories.
 
-When in doubt, ask first.
+## OpenBrain Usage
 
-## After completing any feature or fix
-1. Commit to git with a descriptive message
-2. Push to remote
-3. **Wait for user to say "deploy"** before running `npx vercel --prod` — do NOT deploy automatically
+- At session start, call `mcp__open-brain__thought_stats` only if infrastructure/homelab context is needed.
+- Use `mcp__open-brain__search_thoughts` only for specific memory lookups, not broad context loading.
+- After infrastructure changes or architecture decisions, capture a dated, self-contained OpenBrain summary.
+- If OpenBrain conflicts with live state or repo docs, prefer live state and update/correct OpenBrain.
+
+## Work Style
+
+- Think before changing things; state assumptions when unclear.
+- Make surgical changes only; do not refactor unrelated files.
+- Prefer simple, reversible fixes.
+- Verify with tests, commands, service health checks, or manual repro steps.
+- Ask before destructive actions, production deploys, or irreversible changes.
+- Keep final responses concise and include changed file paths.
+
+---
+
+# Repo-Specific Context — Blissful Inventory Tracking
+
+Inventory/admin tracking app for Blissful rentals and event inventory. The package name is `blissful-rentals`.
+
+## Current Source of Truth
+
+Use these files first:
+
+- `package.json` — scripts and package metadata
+- `prisma/schema.prisma` — database schema when present
+- `src/app/*` — App Router pages/layout
+- `prompt.md` — project prompt notes when present
+
+## Confirmation and Deploy Rules
+
+- Ask before any `git` command that writes to the repo.
+- Ask before production DB changes, external-service mutations, destructive operations, or irreversible work.
+- Do **not** auto-deploy. Wait for the user to explicitly say “deploy” before production deploys.
 
 ## Stack
-- Next.js (App Router, TypeScript) — package name: blissful-rentals
-- Vercel for hosting
+
+- Next.js App Router, TypeScript
+- Prisma
+- Vercel hosting
+
+## Branch
+
+- Current branch: `main`
+- Remote: `git@github.com:ATW72/blissful-inventory-tracking.git`
+
+## Verification
+
+- Local dev: `npm run dev`
+- Build: `npm run build`
+- Prisma generate: `npm run db:generate`
+- Prisma push: `npm run db:push`
+- Seed admin: `npm run db:seed`
